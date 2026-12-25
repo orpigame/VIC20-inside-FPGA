@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="Top_Level_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="Top_Level_tb" />
+            <top_module name="define" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="25,667,971.928 ns"></ZoomStartTime>
+      <ZoomEndTime time="25,668,590.429 ns"></ZoomEndTime>
+      <Cursor1Time time="31,228,540.226 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="209"></NameColumnWidth>
+      <ValueColumnWidth column_width="90"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="43" />
+   <wvobject fp_name="/Top_Level_tb/Clk" type="logic">
+      <obj_property name="ElementShortName">Clk</obj_property>
+      <obj_property name="ObjectShortName">Clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/CLK50Mhz" type="logic">
+      <obj_property name="ElementShortName">CLK50Mhz</obj_property>
+      <obj_property name="ObjectShortName">CLK50Mhz</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/E" type="logic">
+      <obj_property name="ElementShortName">E</obj_property>
+      <obj_property name="ObjectShortName">E</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/CpuClk" type="logic">
+      <obj_property name="ElementShortName">CpuClk</obj_property>
+      <obj_property name="ObjectShortName">CpuClk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/RW_n" type="logic">
+      <obj_property name="ElementShortName">RW_n</obj_property>
+      <obj_property name="ObjectShortName">RW_n</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/plop" type="logic">
+      <obj_property name="ElementShortName">plop</obj_property>
+      <obj_property name="ObjectShortName">plop</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/CpuAddress" type="array">
+      <obj_property name="ElementShortName">CpuAddress[15:0]</obj_property>
+      <obj_property name="ObjectShortName">CpuAddress[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/data_i" type="array">
+      <obj_property name="ElementShortName">data_i[7:0]</obj_property>
+      <obj_property name="ObjectShortName">data_i[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/data_o" type="array">
+      <obj_property name="ElementShortName">data_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">data_o[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/h_Count" type="other">
+      <obj_property name="ElementShortName">h_Count</obj_property>
+      <obj_property name="ObjectShortName">h_Count</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/v_Count" type="other">
+      <obj_property name="ElementShortName">v_Count</obj_property>
+      <obj_property name="ObjectShortName">v_Count</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU_Color_o" type="array">
+      <obj_property name="ElementShortName">VDU_Color_o[3:0]</obj_property>
+      <obj_property name="ObjectShortName">VDU_Color_o[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/WEram" type="array">
+      <obj_property name="ElementShortName">WEram[0:0]</obj_property>
+      <obj_property name="ObjectShortName">WEram[0:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/WEColor" type="logic">
+      <obj_property name="ElementShortName">WEColor</obj_property>
+      <obj_property name="ObjectShortName">WEColor</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/Decoder/VDU_RW_n_o" type="logic">
+      <obj_property name="ElementShortName">VDU_RW_n_o</obj_property>
+      <obj_property name="ObjectShortName">VDU_RW_n_o</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/h_sync_n0" type="logic">
+      <obj_property name="ElementShortName">h_sync_n0</obj_property>
+      <obj_property name="ObjectShortName">h_sync_n0</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/v_sync_n0" type="logic">
+      <obj_property name="ElementShortName">v_sync_n0</obj_property>
+      <obj_property name="ObjectShortName">v_sync_n0</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Border" type="logic">
+      <obj_property name="ElementShortName">Border</obj_property>
+      <obj_property name="ObjectShortName">Border</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Raster" type="array">
+      <obj_property name="ElementShortName">Raster[8:0]</obj_property>
+      <obj_property name="ObjectShortName">Raster[8:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/ToggleRow" type="logic">
+      <obj_property name="ElementShortName">ToggleRow</obj_property>
+      <obj_property name="ObjectShortName">ToggleRow</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Row" type="array">
+      <obj_property name="ElementShortName">Row[3:0]</obj_property>
+      <obj_property name="ObjectShortName">Row[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/RowCounter" type="array">
+      <obj_property name="ElementShortName">RowCounter[5:0]</obj_property>
+      <obj_property name="ObjectShortName">RowCounter[5:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Col" type="array">
+      <obj_property name="ElementShortName">Col[6:0]</obj_property>
+      <obj_property name="ObjectShortName">Col[6:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Cell" type="array">
+      <obj_property name="ElementShortName">Cell[8:0]</obj_property>
+      <obj_property name="ObjectShortName">Cell[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Col_Start" type="array">
+      <obj_property name="ElementShortName">Col_Start[8:0]</obj_property>
+      <obj_property name="ObjectShortName">Col_Start[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/State" type="other">
+      <obj_property name="ElementShortName">State</obj_property>
+      <obj_property name="ObjectShortName">State</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Pointer" type="other">
+      <obj_property name="ElementShortName">Pointer</obj_property>
+      <obj_property name="ObjectShortName">Pointer</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/Pixel" type="other">
+      <obj_property name="ElementShortName">Pixel</obj_property>
+      <obj_property name="ObjectShortName">Pixel</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VDU/A_Mem" type="array">
+      <obj_property name="ElementShortName">A_Mem[13:0]</obj_property>
+      <obj_property name="ObjectShortName">A_Mem[13:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/cs1" type="logic">
+      <obj_property name="ElementShortName">cs1</obj_property>
+      <obj_property name="ObjectShortName">cs1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/cs2_n" type="logic">
+      <obj_property name="ElementShortName">cs2_n</obj_property>
+      <obj_property name="ObjectShortName">cs2_n</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/RS" type="array">
+      <obj_property name="ElementShortName">RS[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RS[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/CS" type="logic">
+      <obj_property name="ElementShortName">CS</obj_property>
+      <obj_property name="ObjectShortName">CS</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/Qin" type="array">
+      <obj_property name="ElementShortName">Qin[7:0]</obj_property>
+      <obj_property name="ObjectShortName">Qin[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/QOut" type="array">
+      <obj_property name="ElementShortName">QOut[7:0]</obj_property>
+      <obj_property name="ObjectShortName">QOut[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/IRQ_r" type="logic">
+      <obj_property name="ElementShortName">IRQ_r</obj_property>
+      <obj_property name="ObjectShortName">IRQ_r</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/Clear_IFR6" type="logic">
+      <obj_property name="ElementShortName">Clear_IFR6</obj_property>
+      <obj_property name="ObjectShortName">Clear_IFR6</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/Set_IFR6" type="logic">
+      <obj_property name="ElementShortName">Set_IFR6</obj_property>
+      <obj_property name="ObjectShortName">Set_IFR6</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/T1L_L" type="array">
+      <obj_property name="ElementShortName">T1L_L[7:0]</obj_property>
+      <obj_property name="ObjectShortName">T1L_L[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/T1L_H" type="array">
+      <obj_property name="ElementShortName">T1L_H[7:0]</obj_property>
+      <obj_property name="ObjectShortName">T1L_H[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/T1_Count" type="array">
+      <obj_property name="ElementShortName">T1_Count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">T1_Count[15:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/IFR" type="array">
+      <obj_property name="ElementShortName">IFR[6:0]</obj_property>
+      <obj_property name="ObjectShortName">IFR[6:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/Top_Level_tb/UUT/VIA2/IER" type="array">
+      <obj_property name="ElementShortName">IER[7:0]</obj_property>
+      <obj_property name="ObjectShortName">IER[7:0]</obj_property>
+   </wvobject>
+</wave_config>

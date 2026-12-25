@@ -1,0 +1,3 @@
+* text=auto
+*.vhd text eol=crlf
+*.VHD text eol=crlf

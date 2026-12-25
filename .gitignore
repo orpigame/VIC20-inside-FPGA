@@ -1,0 +1,27 @@
+# ROMs: copyrighted contents, never distributed
+BASIC.VHD
+KERNAL.VHD
+CHARACTERS.VHD
+*.coe
+*.mem
+!uart.mem
+*.mif
+*.bin
+*.prg
+
+# Vivado
+.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.srcs/
+*.dcp
+*.jou
+*.log
+*.str
+*.backup.*
+webtalk*
+usage_statistics_webtalk.*

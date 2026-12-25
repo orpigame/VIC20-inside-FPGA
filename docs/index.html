@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIC-20 VDU for FPGA</title>
+<meta name="description" content="VIC-20 VDU for FPGA — operation: VGA scan, raster, CPU rate, screen position, sequencer, colors and registers of the MOS 6560 VIC in the Commodore VIC-20 FPGA emulation in VHDL.">
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#ffffff; --bg2:#f6f8fa; --accent:#0969da; --code:#eff1f3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --bg:#0d1117; --bg2:#151b23; --accent:#4493f8; --code:#262c36; }
+    figure img { background:#fff; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 16px; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; }
+  .wrap { display:grid; grid-template-columns: 290px minmax(0,1fr); max-width:1280px; margin:0 auto; }
+  nav { position:sticky; top:0; height:100vh; overflow-y:auto; padding:24px 16px; border-right:1px solid var(--line); font-size:14px; background:var(--bg2); }
+  nav .t { font-weight:600; margin:0 0 12px; }
+  nav a { display:block; color:var(--fg); text-decoration:none; padding:3px 6px; border-radius:6px; }
+  nav a:hover { background:var(--line); }
+  nav a.n3 { padding-left:20px; color:var(--muted); font-size:13px; }
+  main { padding:32px 48px 80px; min-width:0; }
+  header h1 { font-size:32px; line-height:1.25; margin:0 0 8px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  header p { color:var(--muted); margin:0 0 24px; font-style:italic; }
+  h2 { font-size:24px; margin:40px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:19px; margin:28px 0 12px; }
+  h4 { font-size:16px; margin:24px 0 8px; }
+  p, ul, ol { margin:0 0 16px; }
+  li { margin:4px 0; }
+  a { color:var(--accent); }
+  code { font:85% ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--code); padding:.15em .35em; border-radius:4px; }
+  pre { background:var(--code); padding:12px 16px; border-radius:6px; overflow-x:auto; margin:0 0 16px; }
+  pre code { background:none; padding:0; font-size:13px; }
+  .table { overflow-x:auto; margin:0 0 16px; }
+  table { border-collapse:collapse; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--bg2); font-weight:600; }
+  tbody tr:nth-child(2n) { background:var(--bg2); }
+  figure { margin:24px 0; text-align:center; }
+  figure img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+  figcaption { color:var(--muted); font-size:14px; font-style:italic; margin-top:8px; }
+  footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); margin-top:48px; padding-top:16px; }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav { position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+    main { padding:24px 16px 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Contents"><p class="t">Contents</p>
+<a class="n2" href="#1-purpose-and-scope">1. Purpose and scope</a>
+<a class="n2" href="#2-general-architecture">2. General architecture</a>
+<a class="n2" href="#3-vga-scan">3. VGA scan</a>
+<a class="n2" href="#4-from-the-vic-raster-to-vga">4. From the VIC raster to VGA</a>
+<a class="n2" href="#5-cpu-rate-p01">5. CPU rate: P01</a>
+<a class="n2" href="#6-position-and-size-of-the-screen">6. Position and size of the screen</a>
+<a class="n2" href="#7-memory-reads">7. Memory reads</a>
+<a class="n2" href="#8-the-sequencer">8. The sequencer</a>
+<a class="n3" href="#8-1-one-character-in-24-pixels">8.1 One character in 24 pixels</a>
+<a class="n3" href="#8-2-going-to-the-next-line">8.2 Going to the next line</a>
+<a class="n2" href="#9-colors">9. Colors</a>
+<a class="n3" href="#9-1-high-resolution-and-multicolor">9.1 High resolution and multicolor</a>
+<a class="n3" href="#9-2-palette">9.2 Palette</a>
+<a class="n3" href="#9-3-output">9.3 Output</a>
+<a class="n2" href="#10-registers">10. Registers</a>
+<a class="n2" href="#11-verification">11. Verification</a>
+<a class="n3" href="#11-1-simulated-pictures">11.1 Simulated pictures</a>
+<a class="n3" href="#11-2-resources-and-timing">11.2 Resources and timing</a>
+<a class="n2" href="#12-differences-from-the-6560">12. Differences from the 6560</a>
+</nav>
+<main>
+<header><h1>VIC-20 VDU for FPGA — operation</h1><p>Analysis of the video controller of the VIC-20 VHDL emulation (video part of the NTSC MOS 6560) — VDU.vhd revision 0.02, as of 25 December 2026, checked by simulation and by the Vivado timing analysis (§ 11).</p></header>
+<h2 id="1-purpose-and-scope">1. Purpose and scope</h2>
+<p>In the VIC-20, a single chip, the <strong>VIC 6560</strong>, produces the picture and the sound, and clocks the processor. The emulation splits it into two modules connected by <code>Custom_6560.vhd</code>: <code>VDU.vhd</code> for the video, the registers and the CPU rate, <code>VIC_Sound.vhd</code> for the sound.</p>
+<p>This document describes <code>VDU.vhd</code>. It was written from the code: references of the form <code>file:line</code> point to the code as it is on that date. The screen pictures and the timing diagram come from the simulation of the VDU.</p>
+<div class="table"><table><thead><tr><th>File</th><th>Lines</th><th>Role</th></tr></thead><tbody><tr><td><code>VHDL core/VIC6560/VDU.vhd</code></td><td>910</td><td>Video, registers $9000-$900F, raster, CPU rate</td></tr><tr><td><code>VHDL core/VIC6560/VIC_Sound.vhd</code></td><td>219</td><td>Three voices, noise and volume</td></tr><tr><td><code>VHDL core/VIC6560/Custom_6560.vhd</code></td><td>108</td><td>Connects the two modules</td></tr><tr><td><code>VIC20/sources/AddressDecoder.vhd</code></td><td>234</td><td>Register writes, selection of the memory read by the VIC</td></tr><tr><td><code>VIC20/sources/ColorRAM.vhd</code></td><td>65</td><td>Color RAM, 1 K × 4 bits</td></tr><tr><td><code>VIC20/sources/HighMem.vhd</code></td><td>144</td><td>ROMs, including the character ROM</td></tr><tr><td><code>VIC20/sources/RAM.VHD</code></td><td>272</td><td>RAM $0000-$7FFF</td></tr><tr><td><code>VIC20/sources/Top_Level.vhd</code></td><td>392</td><td>Assembly of the machine</td></tr></tbody></table></div>
+<h2 id="2-general-architecture">2. General architecture</h2>
+<figure id="figure-1"><img src="figures/01_architecture.png" alt="The VDU between the CPU, the memories and the VGA connector" loading="lazy"><figcaption>Figure 1 — The VDU between the CPU, the memories and the VGA connector</figcaption></figure>
+<p>The target board is a <strong>Digilent Basys 3</strong> (XC7A35T, 100 MHz clock). <code>ClockGen</code> makes a 50 MHz clock from it, the only clock of the VDU. The VGA pixel rate, 25 MHz, is not a clock but an <strong>enable</strong>, <code>Clk25_En</code>, active on every second edge (<code>VDU.vhd:227</code>). The whole VDU therefore stays in one clock domain, which Vivado analyses without any special constraint.</p>
+<p>The memories are <strong>dual-port block RAMs</strong>:</p>
+<ul><li><strong>port A</strong> belongs to the CPU;</li><li><strong>port B</strong> belongs to the VDU, read only. The VDU gives a 14-bit address, <code>A_Mem</code>, and receives a byte, <code>Q_Mem_i</code>, and a 4-bit color, <code>Q_Color_i</code>.</li></ul>
+<p>The real VIC shares the bus with the 6502, half a cycle each. Here nothing is shared: the CPU writes whenever it wants, without waiting and without noise on the screen.</p>
+<div class="table"><table><thead><tr><th>VDU port</th><th>Direction</th><th>Role</th></tr></thead><tbody><tr><td><code>Clk</code>, <code>Rst</code></td><td>input</td><td>50 MHz, synchronous reset, active high</td></tr><tr><td><code>RW_n</code>, <code>A_Register_i</code>, <code>Q_Register_i</code></td><td>input</td><td>Register write by the CPU</td></tr><tr><td><code>Q_Register_o</code></td><td>output</td><td>Register read by the CPU</td></tr><tr><td><code>A_Mem</code> / <code>Q_Mem_i</code>, <code>Q_Color_i</code></td><td>output / inputs</td><td>VIC memory bus, 14 address bits, 8 + 4 data bits</td></tr><tr><td><code>P01</code></td><td>output</td><td>Enable of one CPU cycle</td></tr><tr><td><code>red</code>, <code>green</code>, <code>blue</code>, <code>h_sync_n</code>, <code>v_sync_n</code></td><td>output</td><td>VGA connector, 4 bits per color</td></tr><tr><td><code>Reg_900A</code> to <code>Reg_900E</code></td><td>output</td><td>Sound registers, to <code>VIC_Sound</code></td></tr></tbody></table></div>
+<h2 id="3-vga-scan">3. VGA scan</h2>
+<p>The VDU produces a <strong>VGA 640 × 480, 60 Hz</strong> signal. Two counters describe the frame, <code>h_Count</code> from 0 to 799 and <code>v_Count</code> from 0 to 524 (<code>VDU.vhd:417</code>).</p>
+<div class="table"><table><thead><tr><th>Quantity</th><th>Horizontal</th><th>Vertical</th></tr></thead><tbody><tr><td>Visible area</td><td>0…639 (640 pixels)</td><td>0…479 (480 lines)</td></tr><tr><td>Front porch</td><td>640…655 (16)</td><td>480…489 (10)</td></tr><tr><td>Sync, low level</td><td>656…751 (96)</td><td>490…491 (2)</td></tr><tr><td>Back porch</td><td>752…799 (48)</td><td>492…524 (33)</td></tr><tr><td>Period</td><td>800 pixels = 32 µs</td><td>525 lines = 16.8 ms (59.52 Hz)</td></tr></tbody></table></div>
+<figure id="figure-2"><img src="figures/02_ligne.png" alt="VGA line: horizontal areas and particular points" loading="lazy"><figcaption>Figure 2 — VGA line: horizontal areas and particular points</figcaption></figure>
+<p>The vertical counter changes at h = 698, during the horizontal sync, so the visible part of a line is never cut. At h = 786, just before the next VGA line, a VIC line starts (§ 4).</p>
+<h2 id="4-from-the-vic-raster-to-vga">4. From the VIC raster to VGA</h2>
+<p>The 6560 draws 261 lines of 65 cycles, and each cycle lasts 4 dots. The VDU maps this frame onto the VGA frame:</p>
+<ul><li><strong>one VIC line = 2 VGA lines</strong>, i.e. 64 µs;</li><li><strong>one VIC dot = 3 VGA pixels</strong> wide.</li></ul>
+<p>A dot is therefore 3 × 2 pixels. This ratio of 1.5 is the one of an NTSC television: circles stay round.</p>
+<figure id="figure-3"><img src="figures/03_raster.png" alt="VIC raster against the VGA line, recorded in simulation" loading="lazy"><figcaption>Figure 3 — VIC raster against the VGA line, recorded in simulation</figcaption></figure>
+<div class="table"><table><thead><tr><th>VGA lines</th><th>Raster</th><th>Display</th></tr></thead><tbody><tr><td>0…463</td><td>28…259</td><td>Picture, 2 VGA lines per raster</td></tr><tr><td>464…469</td><td>260, held</td><td>Border</td></tr><tr><td>470…479</td><td>0…4</td><td>Border, or top of the screen if CR1 is 0 to 2</td></tr><tr><td>480…523</td><td>5…26</td><td>VGA vertical blanking</td></tr><tr><td>524</td><td>27, one VGA line only</td><td>VGA vertical blanking</td></tr></tbody></table></div>
+<p>The 261 VIC lines only fill 522 of the 525 VGA lines. The raster is therefore <strong>held at 260</strong> for three double lines, and shortened on line 524 so that every frame starts with raster 28 (<code>VDU.vhd:350</code>). A program reads this raster in CR4 ($9004, bits 8 to 1) and in bit 7 of CR3 ($9003, bit 0). A loop waiting for a given raster value works as on the real machine, 59.5 times per second instead of 60.3.</p>
+<h2 id="5-cpu-rate-p01">5. CPU rate: P01</h2>
+<p>A VIC line is 65 CPU cycles, and lasts 3,200 edges at 50 MHz here. As 3,200 / 65 is not a whole number, the VDU uses a <strong>fractional divider</strong> (<code>VDU.vhd:258</code>): it adds 65 to an accumulator at each edge, and sends a <code>P01</code> pulse each time the total goes past 3,200. The pulses are 49 or 50 edges apart.</p>
+<p>The accumulator restarts at each VIC line start, through <code>RstPhy</code>. It restarts from 195, i.e. 3 × 65, and not from 65: without these two edges of advance, the 65th pulse would be lost and the line would only have 64 cycles.</p>
+<div class="table"><table><thead><tr><th>Measured in simulation, on one frame</th><th>Value</th></tr></thead><tbody><tr><td>Pulses per VIC line</td><td>65, on 261 line starts</td></tr><tr><td>Resynchronisation lines (rasters 27 and 28)</td><td>28 and 69</td></tr><tr><td>Total per VGA frame</td><td>17,062 cycles</td></tr><tr><td>Mean frequency</td><td>1.0156 MHz (1.0227 MHz on the real machine)</td></tr></tbody></table></div>
+<p><code>P01</code> opens the clock of the CPU and of the two VIAs through a <code>BUFGCE</code> buffer in <code>Top_Level.vhd</code>, and is the time base of the sound. The pitch of the notes follows this frequency, 0.7 % lower than the original.</p>
+<h2 id="6-position-and-size-of-the-screen">6. Position and size of the screen</h2>
+<figure id="figure-4"><img src="figures/04_ecran.png" alt="Position of the screen in the VGA picture, default values of the KERNAL" loading="lazy"><figcaption>Figure 4 — Position of the screen in the VGA picture, default values of the KERNAL</figcaption></figure>
+<div class="table"><table><thead><tr><th>Register</th><th>Field</th><th>Effect in the VDU</th><th>Default</th></tr></thead><tbody><tr><td>CR0 $9000, bits 6-0</td><td>X origin</td><td>first pixel at x = 12 × CR0 − 11</td><td>5 → x = 49</td></tr><tr><td>CR1 $9001</td><td>Y origin</td><td>first line at y = 4 × CR1 − 56</td><td>25 → y = 44</td></tr><tr><td>CR2 $9002, bits 6-0</td><td>columns</td><td>24 VGA pixels per column, 32 columns at most</td><td>22</td></tr><tr><td>CR3 $9003, bits 6-1</td><td>rows</td><td>16 or 32 VGA lines per text row</td><td>23</td></tr><tr><td>CR3 $9003, bit 0</td><td>size</td><td>0 = 8 × 8 characters, 1 = 8 × 16</td><td>0</td></tr></tbody></table></div>
+<p>Some special cases, handled as on the real chip or without disturbing the display:</p>
+<ul><li><strong>CR1 below 14</strong>: the top of the screen leaves the picture.</li><li><strong>Screen going past raster 260</strong>: it is cut at the bottom and does not wrap to the top.</li><li><strong>Screen too wide</strong>, when CR0 + 2 × columns is above 63: the line is cut at the first character that starts after the visible part (<code>VDU.vhd:567</code>). Without this test, the next line would be skipped and the picture would be twice as high.</li><li><strong>No row or no column</strong>: only the border is displayed.</li></ul>
+<h2 id="7-memory-reads">7. Memory reads</h2>
+<p>For each character, the VDU reads two bytes: the <strong>screen code</strong> of the cell, then the <strong>pattern</strong> of this code for the current line of dots. The color is read together with the code.</p>
+<figure id="figure-5"><img src="figures/05_adresses.png" alt="Calculation of the two addresses and memory seen by the VIC" loading="lazy"><figcaption>Figure 5 — Calculation of the two addresses and memory seen by the VIC</figcaption></figure>
+<p>The address of the code is an <strong>addition</strong>, not a concatenation of bits (<code>VDU.vhd:555</code>). The difference matters for screens of more than 512 cells, such as the 23 × 23 = 529 cells of Jupiter Lander: the carry goes into bit 9. With a concatenation, the cells after 511 would show the first row again.</p>
+<p>Bit 13 of the address selects the memory in <code>AddressDecoder.vhd</code>: 0 for the character ROM, 1 for the RAM.</p>
+<div class="table"><table><thead><tr><th>Configuration</th><th>CR2</th><th>CR5</th><th>Screen</th><th>Colors</th><th>Characters</th></tr></thead><tbody><tr><td>No expansion (F3 + Reset)</td><td>$96</td><td>$F0</td><td>$1E00</td><td>$9600</td><td>$8000</td></tr><tr><td>With expansion (Reset alone)</td><td>$16</td><td>$C0</td><td>$1000</td><td>$9400</td><td>$8000</td></tr></tbody></table></div>
+<h2 id="8-the-sequencer">8. The sequencer</h2>
+<h3 id="8-1-one-character-in-24-pixels">8.1 One character in 24 pixels</h3>
+<p>A single process, at 25 MHz, chains the reads and the display (<code>VDU.vhd:502</code>). Its counter <code>Pointer</code> goes from 0 to 23, i.e. 8 dots of 3 pixels.</p>
+<figure id="figure-6"><img src="figures/06_sequenceur.png" alt="Sequencer at the start of the first line of the screen, recorded in simulation: BASIC title" loading="lazy"><figcaption>Figure 6 — Sequencer at the start of the first line of the screen, recorded in simulation: BASIC title</figcaption></figure>
+<div class="table"><table><thead><tr><th>State</th><th>Condition</th><th>Action</th></tr></thead><tbody><tr><td>0</td><td>h = X_Origin − 1</td><td>Address of the code of the first character</td></tr><tr><td>1</td><td>h = X_Origin</td><td>Address of the pattern, color captured</td></tr><tr><td>2</td><td>Pointer = 0</td><td>Pattern received, dot 7 (left), next cell</td></tr><tr><td>7</td><td>Pointer = 1 to 21</td><td>Dots displayed</td></tr><tr><td>3</td><td>Pointer = 22</td><td>Address of the code of the next character</td></tr><tr><td>4</td><td>Pointer = 23</td><td>Address of the next pattern, color captured</td></tr><tr><td>5</td><td>Pointer = 24</td><td>Waits for the start of the line</td></tr><tr><td>6</td><td>Pointer = 25</td><td>End of line: waits for the sync, then next line</td></tr></tbody></table></div>
+<p>The code of the next character is therefore read while the last dots of the current one are displayed. The address goes through a register and the memory answers in one 50 MHz edge: the data is ready for the next pixel.</p>
+<p>The color arrives with the code, before the pattern. <code>QColor</code> stores it, and <code>QColor_D</code> delays it by one pixel so that it changes together with the pattern. Without this delay, the last pixel of each character would take the color of the next one.</p>
+<h3 id="8-2-going-to-the-next-line">8.2 Going to the next line</h3>
+<p>At the end of a line, state 6 waits for the horizontal sync, then:</p>
+<ul><li>every second VGA line, it reads the same cells again with the same line of dots (<code>ToggleRow</code>);</li><li>otherwise, it goes to the next line of dots (<code>Row</code>);</li><li>after the last line of dots, it goes to the next text row: <code>Col_Start</code> increases by the number of columns;</li><li>after the last text row, <code>EndDisp</code> stops the display until the next frame.</li></ul>
+<p>All the counters are held at zero while the raster is above the screen, and on raster 260.</p>
+<h2 id="9-colors">9. Colors</h2>
+<h3 id="9-1-high-resolution-and-multicolor">9.1 High resolution and multicolor</h3>
+<p>Bit 3 of the color RAM selects the mode, <strong>cell by cell</strong>. In the example, the background is white, the border cyan, the character blue and the auxiliary color orange.</p>
+<figure id="figure-7"><img src="figures/07_points.png" alt="The letter A in high resolution and in multicolor" loading="lazy"><figcaption>Figure 7 — The letter A in high resolution and in multicolor</figcaption></figure>
+<div class="table"><table><thead><tr><th>Mode</th><th>Value</th><th>Color</th><th>Register</th></tr></thead><tbody><tr><td>High resolution</td><td>bit at 1</td><td>character</td><td>color RAM, bits 2-0</td></tr><tr><td>High resolution</td><td>bit at 0</td><td>background</td><td>CRF, bits 7-4</td></tr><tr><td>Multicolor</td><td>00</td><td>background</td><td>CRF, bits 7-4</td></tr><tr><td>Multicolor</td><td>01</td><td>border</td><td>CRF, bits 2-0</td></tr><tr><td>Multicolor</td><td>10</td><td>character</td><td>color RAM, bits 2-0</td></tr><tr><td>Multicolor</td><td>11</td><td>auxiliary</td><td>CRE, bits 7-4</td></tr></tbody></table></div>
+<p>In multicolor, a dot is twice as wide: the cell goes from 8 to 4 dots per line. Bit 3 of CRF at 0 swaps the background and the character, in high resolution only.</p>
+<h3 id="9-2-palette">9.2 Palette</h3>
+<figure id="figure-8"><img src="figures/08_palette.png" alt="Palette of the VDU, red, green and blue values on 4 bits" loading="lazy"><figcaption>Figure 8 — Palette of the VDU, red, green and blue values on 4 bits</figcaption></figure>
+<p>The border and the characters only have colors 0 to 7; the background and the auxiliary color have all 16. The palette is a constant, <code>VIC_PALETTE</code> (<code>VDU.vhd:195</code>): to change a shade, just change its value.</p>
+<h3 id="9-3-output">9.3 Output</h3>
+<p>The color and the two syncs are loaded into flip-flops on the same edge (<code>VDU.vhd:848</code>). They have exactly the same delay, and no output goes through logic: there is neither offset between them nor glitch. Outside the visible area the output is black, as a VGA monitor requires.</p>
+<h2 id="10-registers">10. Registers</h2>
+<p>The 16 registers are written by the CPU at $9000-$900F and read back at the same place. <code>AddressDecoder</code> only enables the write during the cycle, when <code>P01</code> is 0.</p>
+<div class="table"><table><thead><tr><th>Address</th><th>Register</th><th>Content</th><th>In the VDU</th></tr></thead><tbody><tr><td>$9000</td><td>CR0</td><td>interlace, X origin</td><td>interlace stored, no effect</td></tr><tr><td>$9001</td><td>CR1</td><td>Y origin</td><td>complete</td></tr><tr><td>$9002</td><td>CR2</td><td>screen bit 9, columns</td><td>complete, 32 columns at most</td></tr><tr><td>$9003</td><td>CR3</td><td>raster bit 0, rows, size</td><td>complete</td></tr><tr><td>$9004</td><td>CR4</td><td>raster bits 8-1</td><td>read only</td></tr><tr><td>$9005</td><td>CR5</td><td>screen and character addresses</td><td>complete</td></tr><tr><td>$9006-$9007</td><td>CR6-CR7</td><td>light pen</td><td>reads $FF</td></tr><tr><td>$9008-$9009</td><td>CR8-CR9</td><td>paddles</td><td>reads $FF</td></tr><tr><td>$900A-$900D</td><td>CRA-CRD</td><td>voices and noise</td><td>sent to <code>VIC_Sound</code></td></tr><tr><td>$900E</td><td>CRE</td><td>auxiliary color, volume</td><td>complete</td></tr><tr><td>$900F</td><td>CRF</td><td>background, reverse, border</td><td>complete</td></tr></tbody></table></div>
+<h2 id="11-verification">11. Verification</h2>
+<h3 id="11-1-simulated-pictures">11.1 Simulated pictures</h3>
+<figure id="figure-9"><img src="figures/09_captures.png" alt="Six frames computed by VDU.vhd in simulation" loading="lazy"><figcaption>Figure 9 — Six frames computed by VDU.vhd in simulation</figcaption></figure>
+<p>The pattern comes from the bench <code>tb_vdu.vhd</code>. For the five other pictures, the bench <code>VIC20/SIMU/tb_scene.vhd</code> loads the memory with the state of a running program, taken from a software emulator, and the VDU displays it.</p>
+<div class="table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Pattern compared pixel by pixel with the expected picture</td><td>0 error on patterns, colors, border and blanking</td></tr><tr><td>Raster</td><td>261 values, from 0 to 260; VGA line 0 = raster 28</td></tr><tr><td>Cycles per VIC line</td><td>65</td></tr><tr><td>First pixel of the screen with CR0 = 5, CR1 = 25</td><td>x = 49, y = 44, as given by the formulas of § 6</td></tr><tr><td>On the board</td><td>picture, colors and games checked</td></tr></tbody></table></div>
+<h3 id="11-2-resources-and-timing">11.2 Resources and timing</h3>
+<p>Values taken from the implementation of 25 December 2026:</p>
+<div class="table"><table><thead><tr><th>Module</th><th>LUTs</th><th>Flip-flops</th><th>Block RAM</th></tr></thead><tbody><tr><td><code>VDU.vhd</code></td><td>315</td><td>225</td><td>0</td></tr><tr><td><code>VIC_Sound.vhd</code></td><td>198</td><td>161</td><td>0</td></tr><tr><td>Whole machine</td><td>2,648 (12.7 %)</td><td>1,032 (2.5 %)</td><td>16.5 (33 %)</td></tr></tbody></table></div>
+<p>All the constraints are met, with a margin of 8.70 ns out of 20 ns, and there is no latch. The longest path of the whole machine is in the VDU: it goes from CR0 to the <code>Pixel</code> counter, through the calculation of <code>X_Origin</code> and the state decoding. It remains very far from the limit.</p>
+<h2 id="12-differences-from-the-6560">12. Differences from the 6560</h2>
+<ul><li>The frame lasts 16.8 ms instead of 16.6 ms, and the CPU runs at 1.0156 MHz instead of 1.0227 MHz.</li><li>Interlace, light pen and paddles are not emulated.</li><li>The CPU and the VIC do not share a bus: there is no noise on the screen.</li><li>In RAM, the VIC also sees $0400-$0FFF, which it cannot see on the real machine. Between $9000 and $9FFF, it reads the character ROM instead of the I/O area.</li><li>A register written during the display acts at once. The exact dot where the picture changes may differ from the real chip.</li></ul>
+<footer>VIC-20 VDU for FPGA — documentation by D. Laurens. Part of the VIC-20 FPGA emulation (repository <code>VIC20-inside-FPGA</code>).</footer>
+</main>
+</div>
+</body>
+</html>
